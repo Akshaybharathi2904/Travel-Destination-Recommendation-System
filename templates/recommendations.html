@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Travel Recommendations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/clean-modern.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎯 Your Travel Recommendations</h1>
+            <p>Here are the perfect destinations matched to your preferences</p>
+            <div class="nav-buttons">
+                <a href="{{ url_for('index') }}" class="nav-btn">← Back to Search</a>
+                <a href="{{ url_for('analytics_dashboard') }}" class="nav-btn">📊 Analytics</a>
+            </div>
+        </header>
+
+        {% if recommendations %}
+            <div class="results-container">
+                {% for rec in recommendations %}
+                    {% set dest = rec.destination %}
+                    {% set match_score = rec.match_score %}
+                    {% set budget_breakdown = dest.budget_breakdown[form_data.budget_range] if form_data.budget_range in dest.budget_breakdown else dest.budget_breakdown[dest.budget_breakdown.keys()|list|first] %}
+                    
+                    <div class="recommendation-card">
+                        <div class="card-header">
+                            <div class="destination-info">
+                                <h3>🏖️ {{ dest.name }}</h3>
+                                <p>{{ dest.description }}</p>
+                            </div>
+                            <div class="match-score">
+                                <span class="score">{{ match_score }}</span>
+                                <span class="label">Match</span>
+                            </div>
+                        </div>
+                        
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <h4>Best Season</h4>
+                                <p>{{ dest.best_seasons|join(', ')|replace('-', ' to ')|upper }}</p>
+                            </div>
+                            <div class="detail-item">
+                                <h4>Climate</h4>
+                                <p>{{ dest.climate|join(', ')|upper }}</p>
+                            </div>
+                            <div class="detail-item">
+                                <h4>Budget Range</h4>
+                                <p>{{ dest.budget_ranges|join(' or ') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="budget-breakdown">
+                            <h4>💰 Budget Breakdown ({{ form_data.budget_range or dest.budget_ranges[0] }})</h4>
+                            <div class="budget-items">
+                                <div class="budget-item">
+                                    <span>Travel</span>
+                                    <strong>{{ budget_breakdown.travel }}</strong>
+                                </div>
+                                <div class="budget-item">
+                                    <span>Stay</span>
+                                    <strong>{{ budget_breakdown.stay }}</strong>
+                                </div>
+                                <div class="budget-item">
+                                    <span>Food</span>
+                                    <strong>{{ budget_breakdown.food }}</strong>
+                                </div>
+                                <div class="budget-item">
+                                    <span>Activities</span>
+                                    <strong>{{ budget_breakdown.activities }}</strong>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="activities">
+                            <h4>🎯 Recommended Activities</h4>
+                            <div class="activity-tags">
+                                {% for activity in dest.activities %}
+                                    <span class="activity-tag">{{ activity }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        
+                        {% if rec.similar_destinations %}
+                        <div class="similar-destinations">
+                            <h4>🔍 Similar Destinations</h4>
+                            <div class="similar-tags">
+                                {% for similar in rec.similar_destinations %}
+                                    <span class="similar-tag">{{ similar.name }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if rec.route_info and rec.route_info.routes %}
+                        <div class="route-section">
+                            <h4>🗺️ How to Reach from {{ user.location }}</h4>
+                            <div class="route-options">
+                                {% for transport, details in rec.route_info.routes.items() %}
+                                    <div class="route-option">
+                                        <div class="transport-info">
+                                            <div class="transport-icon">
+                                                {% if 'flight' in transport %}✈️
+                                                {% elif 'train' in transport %}🚆
+                                                {% elif 'bus' in transport %}🚌
+                                                {% elif 'car' in transport %}🚗
+                                                {% elif 'bike' in transport %}🏍️
+                                                {% else %}🚌{% endif %}
+                                            </div>
+                                            <div class="transport-name">{{ transport.replace('_', ' + ')|title }}</div>
+                                        </div>
+                                        <div class="route-timing">
+                                            <span class="duration">{{ details.duration }}</span>
+                                            <span class="cost">{{ details.cost }}</span>
+                                        </div>
+                                        <div class="route-path">
+                                            {% if details.route %}
+                                                {{ details.route }}
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if rec.weather %}
+                        <div class="weather-info">
+                            <h4>🌤️ Current Weather</h4>
+                            <div class="weather-details">
+                                <span>{{ rec.weather.temperature }}°C</span>
+                                <span>{{ rec.weather.description|title }}</span>
+                                <span>💨 {{ rec.weather.wind_speed }} m/s</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if rec.reviews %}
+                        <div class="user-reviews">
+                            <h4>👥 User Reviews</h4>
+                            {% for review in rec.reviews %}
+                            <div class="review-item">
+                                <div class="review-rating">{{ '★' * review[0] }}{{ '☆' * (5 - review[0]) }}</div>
+                                <p>{{ review[1] }}</p>
+                                <small>{{ review[3] }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                        
+                        <div class="action-buttons">
+                            <button class="favorite-btn" data-destination="{{ dest.name }}">❤️ Add to Favorites</button>
+                            <button class="review-btn" onclick="openReviewModal('{{ dest.name }}')">✍️ Write Review</button>
+                            <button class="share-btn" onclick="shareTrip(['{{ dest.name }}'])">📤 Share Trip</button>
+                            <div class="rating-section">
+                                <span>Rate: </span>
+                                <div class="rating-stars" data-destination="{{ dest.name }}">
+                                    <span class="star" data-rating="1">☆</span>
+                                    <span class="star" data-rating="2">☆</span>
+                                    <span class="star" data-rating="3">☆</span>
+                                    <span class="star" data-rating="4">☆</span>
+                                    <span class="star" data-rating="5">☆</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="no-results">
+                😔 No destinations match your criteria. <a href="{{ url_for('index') }}">Try adjusting your preferences</a>.
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Review Modal -->
+    <div id="reviewModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>✍️ Write a Review</h3>
+                <span class="close" onclick="closeReviewModal()">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="reviewRating">Rating:</label>
+                    <select id="reviewRating" required>
+                        <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                        <option value="4">⭐⭐⭐⭐ Very Good</option>
+                        <option value="3">⭐⭐⭐ Good</option>
+                        <option value="2">⭐⭐ Fair</option>
+                        <option value="1">⭐ Poor</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="reviewText">Your Review:</label>
+                    <textarea id="reviewText" rows="4" placeholder="Share your experience..." required></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button onclick="closeReviewModal()" class="cancel-btn">Cancel</button>
+                    <button onclick="submitReview()" class="submit-btn">Submit Review</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Rating system
+        document.querySelectorAll('.rating-stars').forEach(ratingContainer => {
+            const stars = ratingContainer.querySelectorAll('.star');
+            const destination = ratingContainer.dataset.destination;
+            
+            stars.forEach((star, index) => {
+                star.addEventListener('click', () => {
+                    const rating = index + 1;
+                    
+                    // Update visual stars
+                    stars.forEach((s, i) => {
+                        s.textContent = i < rating ? '★' : '☆';
+                    });
+                    
+                    // Send rating to server
+                    fetch('/api/rate_destination', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({destination: destination, rating: rating})
+                    });
+                });
+                
+                star.addEventListener('mouseover', () => {
+                    stars.forEach((s, i) => {
+                        s.style.color = i <= index ? '#ffd700' : '#ccc';
+                    });
+                });
+                
+                star.addEventListener('mouseout', () => {
+                    stars.forEach(s => s.style.color = '');
+                });
+            });
+        });
+        
+        // Favorite button functionality
+        document.querySelectorAll('.favorite-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const destination = btn.dataset.destination;
+                fetch('/add_favorite', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({destination: destination})
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        btn.textContent = '✓ Added to Favorites';
+                        btn.style.background = '#10b981';
+                    }
+                });
+            });
+        });
+        
+        // Track clicks on destination cards
+        document.querySelectorAll('.recommendation-card').forEach(card => {
+            card.addEventListener('click', () => {
+                const destination = card.querySelector('h3').textContent.split(' ').slice(1).join(' ');
+                fetch('/api/click_destination', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({destination: destination})
+                });
+            });
+        });
+        
+        // Review modal functions
+        let currentDestination = '';
+        
+        function openReviewModal(destination) {
+            currentDestination = destination;
+            document.getElementById('reviewModal').style.display = 'block';
+        }
+        
+        function closeReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+        
+        function submitReview() {
+            const rating = document.getElementById('reviewRating').value;
+            const review = document.getElementById('reviewText').value;
+            
+            fetch('/add_review', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    destination: currentDestination,
+                    rating: parseInt(rating),
+                    review: review
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    alert('Review submitted successfully!');
+                    closeReviewModal();
+                    location.reload();
+                }
+            });
+        }
+        
+        function shareTrip(destinations) {
+            const tripName = prompt('Enter trip name:') || 'My Trip';
+            
+            fetch('/share_trip', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    trip_name: tripName,
+                    destinations: destinations
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const shareUrl = window.location.origin + '/shared/' + data.share_code;
+                    prompt('Share this link with friends:', shareUrl);
+                }
+            });
+        }
+        
+        // Close modal when clicking outside
+        document.getElementById('reviewModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeReviewModal();
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/modern-effects.js') }}"></script>
+</body>
+</html>

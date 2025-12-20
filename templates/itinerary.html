@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Itineraries - Travel Recommendations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .itinerary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .create-itinerary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .itinerary-form {
+            display: none;
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <h1>📋 My Itineraries</h1>
+            <div class="nav-links">
+                <a href="{{ url_for('index') }}">Home</a>
+                <a href="{{ url_for('profile') }}">Profile</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+        </nav>
+
+        <button class="create-itinerary" onclick="toggleItineraryForm()">
+            ➕ Create New Itinerary
+        </button>
+
+        <div id="itinerary-form" class="itinerary-form">
+            <h3>Create New Itinerary</h3>
+            <div class="form-group">
+                <label>Trip Name:</label>
+                <input type="text" id="trip-name" placeholder="e.g., Summer Vacation 2024">
+            </div>
+            <div class="form-group">
+                <label>Destinations:</label>
+                <textarea id="destinations" placeholder="Enter destinations separated by commas"></textarea>
+            </div>
+            <div class="form-group">
+                <label>Start Date:</label>
+                <input type="date" id="start-date">
+            </div>
+            <div class="form-group">
+                <label>End Date:</label>
+                <input type="date" id="end-date">
+            </div>
+            <div class="form-group">
+                <label>Budget (₹):</label>
+                <input type="number" id="budget" placeholder="50000">
+            </div>
+            <button onclick="createItinerary()" class="create-itinerary">Save Itinerary</button>
+        </div>
+
+        <div class="itineraries-list">
+            {% if itineraries %}
+                {% for itinerary in itineraries %}
+                <div class="itinerary-card">
+                    <h3>{{ itinerary[1] }}</h3>
+                    <p><strong>Destinations:</strong> {{ itinerary[2] }}</p>
+                    <p><strong>Dates:</strong> {{ itinerary[3] }} to {{ itinerary[4] }}</p>
+                    {% if itinerary[5] %}
+                    <p><strong>Budget:</strong> ₹{{ itinerary[5] }}</p>
+                    {% endif %}
+                    <p><strong>Created:</strong> {{ itinerary[6] }}</p>
+                    <button onclick="generatePackingList({{ itinerary[0] }})" class="create-itinerary">
+                        🎒 Generate Packing List
+                    </button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-itineraries">
+                    <h3>No itineraries yet</h3>
+                    <p>Create your first travel itinerary to get started!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        function toggleItineraryForm() {
+            const form = document.getElementById('itinerary-form');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function createItinerary() {
+            const data = {
+                name: document.getElementById('trip-name').value,
+                destinations: document.getElementById('destinations').value.split(',').map(d => d.trim()),
+                start_date: document.getElementById('start-date').value,
+                end_date: document.getElementById('end-date').value,
+                budget: document.getElementById('budget').value
+            };
+
+            fetch('/itinerary', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.status === 'success') {
+                    location.reload();
+                }
+            });
+        }
+
+        function generatePackingList(itineraryId) {
+            const climate = prompt('Enter climate (tropical/cold/mild/rainy):') || 'mild';
+            const duration = prompt('Enter trip duration in days:') || '7';
+            
+            fetch(`/packing_list/${itineraryId}?climate=${climate}&duration=${duration}`)
+            .then(response => response.json())
+            .then(data => {
+                alert('Packing List:\n' + data.items.join('\n'));
+            });
+        }
+    </script>
+</body>
+</html>

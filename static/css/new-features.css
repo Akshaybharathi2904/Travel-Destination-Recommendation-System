@@ -1,0 +1,150 @@
+/* Weather Info Styles */
+.weather-info {
+    background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.weather-details {
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.weather-details span {
+    background: rgba(255,255,255,0.2);
+    padding: 5px 10px;
+    border-radius: 15px;
+    font-size: 14px;
+}
+
+/* User Reviews Styles */
+.user-reviews {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.review-item {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    margin: 10px 0;
+    border-left: 3px solid #007bff;
+}
+
+.review-rating {
+    color: #ffd700;
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.review-item p {
+    margin: 5px 0;
+    color: #333;
+}
+
+.review-item small {
+    color: #666;
+    font-size: 12px;
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    align-items: center;
+}
+
+.review-btn, .share-btn {
+    background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: transform 0.2s;
+}
+
+.review-btn:hover, .share-btn:hover {
+    transform: translateY(-2px);
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .weather-details {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .review-btn, .share-btn, .favorite-btn {
+        width: 100%;
+        margin: 5px 0;
+    }
+}
+
+/* Notification Styles */
+.notification-badge {
+    background: #ff6b6b;
+    color: white;
+    border-radius: 50%;
+    padding: 2px 6px;
+    font-size: 12px;
+    position: absolute;
+    top: -5px;
+    right: -5px;
+}
+
+/* Itinerary Styles */
+.itinerary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    margin: 20px 0;
+}
+
+.packing-list {
+    background: #e3f2fd;
+    padding: 15px;
+    border-radius: 10px;
+    margin: 15px 0;
+}
+
+.packing-item {
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+}
+
+.packing-item input[type="checkbox"] {
+    margin-right: 10px;
+}
+
+/* Dark Theme Support */
+@media (prefers-color-scheme: dark) {
+    .user-reviews {
+        background: #2d3748;
+    }
+    
+    .review-item {
+        background: #4a5568;
+        color: #e2e8f0;
+    }
+    
+    .packing-list {
+        background: #2d3748;
+        color: #e2e8f0;
+    }
+}

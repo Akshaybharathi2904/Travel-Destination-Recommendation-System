@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Trip - Travel Recommendations</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .shared-trip-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .trip-header {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        .destination-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 15px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .share-code {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="shared-trip-container">
+        <div class="trip-header">
+            <h1>🌍 {{ trip[0] }}</h1>
+            <p>Shared Trip Itinerary</p>
+            <div class="share-code">
+                <strong>Share Code:</strong> {{ share_code }}
+            </div>
+        </div>
+
+        <div class="destinations-list">
+            <h2>📍 Destinations</h2>
+            {% set destinations = trip[1]|from_json %}
+            {% for destination in destinations %}
+            <div class="destination-card">
+                <h3>{{ destination }}</h3>
+                <div id="weather-{{ loop.index0 }}"></div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="trip-info">
+            <p><strong>Created:</strong> {{ trip[2] }}</p>
+            <p>Share this code with friends to let them view your trip plan!</p>
+        </div>
+
+        <div class="actions">
+            <button onclick="copyShareCode()" class="btn-primary">📋 Copy Share Code</button>
+            <a href="{{ url_for('index') }}" class="btn-secondary">🏠 Plan Your Own Trip</a>
+        </div>
+    </div>
+
+    <script>
+        function copyShareCode() {
+            navigator.clipboard.writeText('{{ share_code }}');
+            alert('Share code copied to clipboard!');
+        }
+
+        // Load weather for each destination
+        {% for destination in destinations %}
+        fetch('/weather/{{ destination }}')
+            .then(response => response.json())
+            .then(data => {
+                if (data.current) {
+                    document.getElementById('weather-{{ loop.index0 }}').innerHTML = 
+                        `<p>🌤️ ${data.current.temperature}°C - ${data.current.description}</p>`;
+                }
+            });
+        {% endfor %}
+    </script>
+</body>
+</html>
