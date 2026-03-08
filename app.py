@@ -287,7 +287,7 @@ def add_favorite():
     except:
         return jsonify({'status': 'error', 'message': 'Failed to add favorite'})
 
-@app.route('/itinerary')
+@app.route('/itinerary')  
 def itinerary():
     if user_auth and 'user' not in session:
         return redirect(url_for('login'))
@@ -300,9 +300,10 @@ def itinerary():
         except:
             pass
     
+     
     return render_template('itinerary.html', 
                          itineraries=itineraries, 
-                         user=session.get('user'))
+                         user=session.get('user'))  
 
 @app.route('/notifications')
 def notifications():
