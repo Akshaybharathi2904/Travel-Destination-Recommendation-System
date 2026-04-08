@@ -3,6 +3,13 @@
 Test MySQL connection and create a test user
 """
 
+import os
+import sys
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from data.db_config import db_config
 from data.user_auth import user_auth
 

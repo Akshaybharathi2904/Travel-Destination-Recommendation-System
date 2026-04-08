@@ -3,8 +3,15 @@
 Database migration script to add user_id column to existing analytics tables
 """
 
+import os
 import sqlite3
+import sys
 import mysql.connector
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from data.db_config import db_config
 
 def migrate_mysql():
@@ -44,7 +51,7 @@ def migrate_mysql():
 def migrate_sqlite():
     """Migrate SQLite analytics tables"""
     try:
-        db_path = 'data/analytics_fallback.db'
+        db_path = os.path.join(PROJECT_ROOT, 'data', 'analytics_fallback.db')
         conn = sqlite3.connect(db_path)
         cursor = conn.cursor()
         

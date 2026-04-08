@@ -4,6 +4,13 @@ MySQL Setup Script for Travel Recommendation System
 Run this script to initialize the MySQL database and tables
 """
 
+import os
+import sys
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 from data.db_config import db_config
 from data.user_auth import UserAuth
 from data.analytics import TravelAnalytics

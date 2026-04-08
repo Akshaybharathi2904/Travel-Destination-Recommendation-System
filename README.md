@@ -76,18 +76,76 @@ The system will show you the best matching destinations with:
 ## Project Structure
 ```
 travel_recommendation_system/
-├── app.py                 # Main Flask application
+├── app.py                          # Main Flask application
+├── config.py                       # App configuration
+├── visualization.py                # Visualization entry module
 ├── data/
-│   └── destinations.py    # Destination database & logic
+│   ├── analytics.py                # MySQL analytics
+│   ├── analytics_fallback.py       # SQLite analytics fallback
+│   ├── db_config.py                # MySQL connection config
+│   ├── db_fallback.py              # SQLite fallback auth/db
+│   ├── destinations.py             # Destination database & logic
+│   ├── enhanced_destinations.py    # Enhanced destination dataset
+│   ├── itinerary_builder.py        # Itinerary planner logic
+│   ├── notifications.py            # Notification handling
+│   ├── route_planner.py            # Route planning logic
+│   ├── social_features.py          # Social/trip sharing features
+│   ├── user_auth.py                # User authentication logic
+│   ├── visualizations.py           # Visualization helpers
+│   └── weather_service.py          # Weather integrations
+├── scripts/
+│   ├── create_test_user.py         # Helper to create login test user
+│   ├── migrate_analytics.py        # Analytics DB migration helper
+│   └── setup_mysql.py              # MySQL setup/bootstrap script
+├── tests/
+│   ├── test_mysql.py               # MySQL connectivity and auth test
+│   ├── test_route_fix.py           # Route planner regression test
+│   └── test_user_analytics.py      # User analytics isolation test
 ├── templates/
-│   └── index.html        # Web interface
+│   ├── index.html                   # Base web interface
+│   ├── enhanced_index.html          # Enhanced home page
+│   ├── recommendations.html         # Recommendation results
+│   ├── enhanced_recommendations.html# Enhanced recommendations
+│   ├── itinerary.html               # Itinerary page
+│   ├── analytics.html               # Analytics dashboard
+│   ├── profile.html                 # User profile
+│   ├── login.html                   # Login screen
+│   ├── register.html                # Registration screen
+│   ├── notifications.html           # Notifications view
+│   └── shared_trip.html             # Shared trip page
 ├── static/
 │   ├── css/
-│   │   └── style.css     # Styling
+│   │   ├── style.css               # Base styling
+│   │   ├── clean-modern.css        # Modern style variant
+│   │   ├── modern-enhancements.css # Enhancement styles
+│   │   ├── new-features.css        # Feature-specific styles
+│   │   └── premium-style.css       # Premium style variant
 │   └── js/
-│       └── script.js     # Frontend logic
-├── requirements.txt       # Python dependencies
-└── README.md             # This file
+│       ├── script.js               # Base frontend logic
+│       └── modern-effects.js       # Modern UI effects
+├── requirements.txt                # Python dependencies
+└── README.md                       # Project documentation
+```
+
+## Helpful Commands
+
+```bash
+# Run app
+python app.py
+
+# Setup database
+python scripts/setup_mysql.py
+
+# Run migration
+python scripts/migrate_analytics.py
+
+# Create test user
+python scripts/create_test_user.py
+
+# Run test scripts
+python tests/test_mysql.py
+python tests/test_route_fix.py
+python tests/test_user_analytics.py
 ```
 
 ## Customization

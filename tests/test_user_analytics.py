@@ -3,6 +3,13 @@
 Test script to verify user-specific analytics functionality
 """
 
+import os
+import sys
+
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
+
 # Try MySQL analytics, fallback to SQLite
 try:
     from data.db_config import db_config
